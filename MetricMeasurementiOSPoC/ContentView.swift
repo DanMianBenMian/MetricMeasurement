@@ -1,6 +1,5 @@
 import SwiftUI
 
-@main
 struct MetricMeasurementiOSPoCApp: App {
     var body: some Scene {
         WindowGroup {
