@@ -631,7 +631,7 @@ final class TraceController {
     }
 }
 
-private enum TraceCaptureClient {
+enum TraceCaptureClient {
     static func capture() async throws -> URL {
         try await withCheckedThrowingContinuation { continuation in
             TraceCapture.capture { url, error in
