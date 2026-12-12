@@ -1,0 +1,29 @@
+name: MetricMeasurementDylib
+options:
+  bundleIdPrefix: com.research
+  deploymentTarget:
+    iOS: "26.0"
+targets:
+  MetricMeasurementDylib:
+    type: framework
+    platform: iOS
+    sources:
+      - path: MetricMeasurementiOSPoC
+        excludes:
+          - "Assets.xcassets"
+    settings:
+      PRODUCT_NAME: MetricMeasurementDylib
+      MACH_O_TYPE: mh_dylib
+      SWIFT_VERSION: "6.0"
+      SWIFT_OBJC_BRIDGING_HEADER: MetricMeasurementiOSPoC/MetricMeasurementiOSPoC-Bridging-Header.h
+      TARGETED_DEVICE_FAMILY: "1,2"
+      CODE_SIGNING_ALLOWED: NO
+      ENABLE_BITCODE: NO
+      DEFINES_MODULE: YES
+      INSTALL_PATH: ""
+    info:
+      properties:
+        CFBundleIdentifier: com.research.metricmeasurement.dylib
+        CFBundleExecutable: MetricMeasurementDylib
+        CFBundlePackageType: FMWK
+        MinimumOSVersion: "26.0"
