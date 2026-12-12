@@ -1,0 +1,41 @@
+name: metricmeasurement-build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - name: Report SDK
+        run: |
+          echo "### Xcode: $(xcodebuild -version | tr '\n' ' ')"
+          xcodebuild -showsdks | grep -i iphoneos || true
+      - name: Build unsigned
+        run: |
+          set -eo pipefail
+          xcodebuild -scheme MetricMeasurementiOSPoC \
+            -project MetricMeasurementiOSPoC.xcodeproj \
+            -configuration Release \
+            -derivedDataPath build \
+            CODE_SIGN_IDENTITY="" CODE_SIGNING_ALLOWED=NO \
+            -sdk iphoneos 2>&1 | tee build.log
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: buildlog
+          path: build.log
+      - name: Package IPA
+        run: |
+          APP=$(find build -type d -name 'MetricMeasurementiOSPoC.app' | head -1)
+          test -n "$APP" || { echo "APP NOT FOUND"; exit 1; }
+          mkdir -p ipa/Payload
+          cp -R "$APP" ipa/Payload/
+          cd ipa && zip -qr MetricMeasurement.ipa Payload
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MetricMeasurement.ipa
+          path: ipa/MetricMeasurement.ipa
