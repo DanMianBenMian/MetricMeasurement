@@ -1,0 +1,45 @@
+name: metricmeasurement-dylib-build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install xcodegen
+        run: which xcodegen || brew install xcodegen
+      - name: Generate project
+        run: xcodegen generate --spec project.yml
+      - name: Report SDK
+        run: |
+          echo "### Xcode: $(xcodebuild -version | tr '\n' ' ')"
+          xcodebuild -showsdks | grep -i iphoneos || true
+      - name: Build dylib
+        run: |
+          set -eo pipefail
+          xcodebuild -scheme MetricMeasurementDylib \
+            -project MetricMeasurementDylib.xcodeproj \
+            -configuration Release \
+            -derivedDataPath build \
+            CODE_SIGN_IDENTITY="" CODE_SIGNING_ALLOWED=NO \
+            -sdk iphoneos 2>&1 | tee build.log
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: buildlog
+          path: build.log
+      - name: Package dylib
+        run: |
+          FW=$(find build -type d -name 'MetricMeasurementDylib.framework' | head -1)
+          test -n "$FW" || { echo "FRAMEWORK NOT FOUND"; exit 1; }
+          mkdir -p out
+          cp -R "$FW" out/
+          cd out && zip -qr MetricMeasurementDylib.zip MetricMeasurementDylib.framework
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MetricMeasurementDylib.zip
+          path: out/MetricMeasurementDylib.zip
