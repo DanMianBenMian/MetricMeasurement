@@ -46,7 +46,9 @@ public func MetricMeasurementProcessesJSON() -> UnsafePointer<CChar> {
             }
             result = "{\"ok\":true,\"count\":\(procs.count),\"processes\":[\(arr.joined(separator: ","))]}"
         } catch {
-            result = "{\"ok\":false,\"error\":\"\(error.localizedDescription.replacingOccurrences(of: "\"", with: "'\"))\"}"
+            let raw = error.localizedDescription
+            let safe = raw.replacingOccurrences(of: "\"", with: "'").replacingOccurrences(of: "\n", with: " ")
+            result = "{\"ok\":false,\"error\":\"" + safe + "\"}"
         }
         sem.signal()
     }
