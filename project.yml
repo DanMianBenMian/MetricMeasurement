@@ -8,9 +8,15 @@ targets:
     type: framework
     platform: iOS
     sources:
-      - path: MetricMeasurementiOSPoC
-        excludes:
-          - "Assets.xcassets"
+      - MetricMeasurementiOSPoC/ATRCProcessParser.swift
+      - MetricMeasurementiOSPoC/ContentView.swift
+      - MetricMeasurementiOSPoC/DylibEntry.swift
+      - MetricMeasurementiOSPoC/ProcessMetricsView.swift
+      - MetricMeasurementiOSPoC/SystemTelemetry.swift
+      - MetricMeasurementiOSPoC/ProcessMetricSampler.m
+      - MetricMeasurementiOSPoC/ProcessMetricSampler.h
+      - MetricMeasurementiOSPoC/TraceCapture.m
+      - MetricMeasurementiOSPoC/TraceCapture.h
     settings:
       PRODUCT_NAME: MetricMeasurementDylib
       MACH_O_TYPE: mh_dylib
@@ -21,6 +27,7 @@ targets:
       ENABLE_BITCODE: NO
       DEFINES_MODULE: YES
       INSTALL_PATH: ""
+      SKIP_INSTALL: NO
     info:
       properties:
         CFBundleIdentifier: com.research.metricmeasurement.dylib
